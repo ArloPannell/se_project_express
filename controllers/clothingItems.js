@@ -32,7 +32,7 @@ const createItem = (req, res) => {
   if (!validator.isURL(imageUrl)) {
     return res.status(BADREQUEST).send({ message: "URL not valid" });
   }
-  Item.create({
+  return Item.create({
     name: trimmedName,
     weather,
     imageUrl,
@@ -40,7 +40,6 @@ const createItem = (req, res) => {
   })
     .then((item) => res.status(OK).send(item))
     .catch((err) => errorHandler(err, res));
-  return "RETURN required by Github workflow, don't know why";
 };
 
 const deleteItem = (req, res) => {

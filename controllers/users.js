@@ -41,7 +41,7 @@ const createUser = (req, res) => {
       .send({ message: `Password must be at least ${pwdMin} characters` });
   }
 
-  bcrypt
+  return bcrypt
     .hash(password, 10)
     .then((hash) =>
       User.create({ name: trimmedName, avatar, email, password: hash })
@@ -52,7 +52,6 @@ const createUser = (req, res) => {
       return res.status(CREATED).send(userNoPassword);
     })
     .catch((err) => errorHandler(err, res));
-  return "RETURN required by Github workflow, don't know why";
 };
 
 const getCurrentUser = (req, res) => {
@@ -72,7 +71,7 @@ const login = (req, res) => {
       .send({ message: "Missing Email or Password" });
   }
 
-  User.findUserByCredentials(email, password)
+  return User.findUserByCredentials(email, password)
     .then((user) => {
       const token = jwt.sign({ _id: user._id }, JWT_SECRET, {
         expiresIn: "7d",
@@ -80,8 +79,6 @@ const login = (req, res) => {
       return res.status(OK).send({ token });
     })
     .catch((err) => errorHandler(err, res));
-
-  return "RETURN required by Github workflow, don't know why";
 };
 
 const updateUser = (req, res) => {
@@ -115,14 +112,13 @@ const updateUser = (req, res) => {
     updates.avatar = avatar;
   }
 
-  User.findByIdAndUpdate(_id, updates, {
+  return User.findByIdAndUpdate(_id, updates, {
     new: true,
     runValidators: true,
   })
     .orFail()
     .then((user) => res.status(OK).send(user))
     .catch((err) => errorHandler(err, res));
-  return "RETURN required by Github workflow, don't know why";
 };
 
 module.exports = { createUser, getCurrentUser, login, updateUser };

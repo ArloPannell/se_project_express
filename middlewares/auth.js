@@ -20,7 +20,5 @@ module.exports = (req, res, next) => {
     return res.status(UNAUTHORIZED).send({ message: "Authorization required" });
   }
   req.user = payload;
-  next();
-
-  return "Github Actions requires a return at the end of this function, but it's not needed";
+  return next();
 };

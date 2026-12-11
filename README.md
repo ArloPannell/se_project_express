@@ -1,30 +1,30 @@
-# Sprint 12 - What to Wear Back End
+# Sprint 12 & 13 - What to Wear Back End
 
 ## Overview
 
 - Project Description
 - Methods / Tools
-- Git Hub
+- GitHub
 - Testing
 
 ### Project Description
 
-This project covers setting up the back end of the What to Wear application using Express and MongoDB. One of the largest challenges here is using Postman and Git Hub to identify and correct errors before submission.
+This project covers setting up the back end of the What to Wear application using Express and MongoDB. One of the largest challenges here is using Postman and GitHub to identify and correct errors before submission.
 
-- Install / Configure Mongo DB
+- Install / Configure MongoDB
 - Install Express package, and set up the back end server
-- Install and configure eslint to follow AirBNB guidelines
-- Create all routes as described in requrements
+- Install and configure ESLint to follow Airbnb guidelines
+- Create all routes as described in requirements
 - Handle error conditions, assign appropriate error codes to events
 - Test all routes
-- Complete tesing in Git Hub Actions, make corrections as required
+- Complete testing in GitHub Actions, make corrections as required
 
 ### Methods / Tools
 
 - Back End Database is MongoDB:
   http://mongodb.com
 
-- Mongoose object model is used to access database using javascript:
+- Mongoose object model is used to access database using JavaScript:
   http://mongoosejs.com
 
 - Routes are tested on local machine using Postman:
@@ -33,15 +33,15 @@ This project covers setting up the back end of the What to Wear application usin
 - Express is used to set up and run the back end server:
   http://www.expressjs.com
 
-### Git Hub
+### GitHub
 
-Project is version contolled and deployed on Git Hub:
+Project is version controlled and deployed on GitHub:
 
 https://github.com/ArloPannell/se_project_express
 
 ### Testing
 
-Routes are tested on local machine with Postman during development, but tested with scripts on Git Hub Actions when committed. Project can be submitted when all tests on Git Hub are passed.
+Routes are tested on local machine with Postman during development, but tested with scripts on GitHub Actions when committed. Project can be submitted when all tests on GitHub are passed.
 
 Before committing your code, make sure you edit the file `sprint.txt` in the root folder. The file `sprint.txt` should contain the number of the sprint you're currently submitting.
 
@@ -52,7 +52,7 @@ https://drive.google.com/file/d/1QktIyxf1PqJYZhvAW9b8Hm_RKITC0qPJ/view?usp=shari
 
 #### Introduction
 
-Hello, my name is **Arlo Pannell**, and this project was completed as part of **Sprint 13** in the **Triple Ten Software Engineering Bootcamp**.
+Hello, my name is **Arlo Pannell**, and this project was completed as part of **Sprint 13** in the **TripleTen Software Engineering Bootcamp**.
 
 The goal of this sprint was to build the **back-end foundation of a web application**, focusing on database setup, server configuration, and secure user authentication.
 
@@ -77,7 +77,7 @@ One of the main challenges I faced was passing the Postman tests, particularly w
 
 One specific issue occurred during the login process. If a request was missing either the email or password, the error was being thrown with the wrong status code. I resolved this by adding an explicit validation check in the login controller to ensure both fields were present before continuing, along with a custom error message tied directly to that condition.
 
-Because this was our first project without accompanying walkthrough videos, I utlized the AI tools built into VS Code when I got stuck, instead of traditional Google searches or MDN documentation. This turned out to be very efficient, and several of the AI-generated suggestions were refined and incorporated into the final project.
+Because this was our first project without accompanying walkthrough videos, I utilized the AI tools built into VS Code when I got stuck, instead of traditional Google searches or MDN documentation. This turned out to be very efficient, and several of the AI-generated suggestions were refined and incorporated into the final project.
 
 Another challenge involved the authorization middleware. I used AI tools to help identify missing elements and ensure the correct HTTP status codes were returned for authentication errors. One solution I particularly liked was using a regular expression to handle all possible variations of the word “Bearer” in the authorization token, which made the middleware more robust and production-ready.
 

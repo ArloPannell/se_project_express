@@ -7,15 +7,19 @@ const {
   deleteLike,
 } = require("../controllers/clothingItems");
 const auth = require("../middlewares/auth");
+const {
+  validateCardBody,
+  validateItemId,
+} = require("../middlewares/validation");
 
 router.get("/", getItems);
 
-router.post("/", auth, createItem);
+router.post("/", auth, validateCardBody, createItem);
 
-router.delete("/:itemID", auth, deleteItem);
+router.delete("/:itemID", auth, validateItemId, deleteItem);
 
-router.put("/:itemID/likes", auth, likeItem);
+router.put("/:itemID/likes", auth, validateItemId, likeItem);
 
-router.delete("/:itemID/likes", auth, deleteLike);
+router.delete("/:itemID/likes", auth, validateItemId, deleteLike);
 
 module.exports = router;

@@ -4,6 +4,7 @@
 
 - Project Description
 - Methods / Tools
+- Error Handling
 - GitHub
 - Testing
 
@@ -32,6 +33,32 @@ This project covers setting up the back end of the What to Wear application usin
 
 - Express is used to set up and run the back end server:
   http://www.expressjs.com
+
+### Error Handling
+
+All errors are handled by a single centralized error-handling middleware, `middlewares/error-handler.js`, registered in `app.js` after all routes. Express recognizes it as an error handler because it takes four arguments: `(err, req, res, next)`.
+
+Errors reach the handler by being passed to `next(err)`:
+
+- **Request validation** in the controllers creates an error with a status code using the helper in `utils/createError.js`, then calls `next(err)`
+- **Database errors** in promise chains are forwarded with `.catch(next)`
+- **Authorization failures** in `middlewares/auth.js` call `next(err)` with a 401 error
+- **Unknown routes** are caught at the end of `routes/index.js` and passed on as a 404 error
+
+The handler checks each error and sends the matching status code and message:
+
+| Error                                   | Status |
+| --------------------------------------- | ------ |
+| Mongoose `ValidationError`              | 400    |
+| Mongoose `CastError` (invalid ID)       | 400    |
+| Request validation (`statusCode` 400)   | 400    |
+| Missing or invalid token, bad login     | 401    |
+| Deleting another user's item            | 403    |
+| `DocumentNotFoundError` / unknown route | 404    |
+| Duplicate email (MongoDB code 11000)    | 409    |
+| Anything else                           | 500    |
+
+Status codes are defined in `utils/config.js`.
 
 ### GitHub
 

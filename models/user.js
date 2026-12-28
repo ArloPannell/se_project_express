@@ -39,7 +39,7 @@ userSchema.statics.findUserByCredentials = function findUserByCredentials(
   password
 ) {
   const err = new Error("Incorrect email or password");
-  err.code = UNAUTHORIZED;
+  err.statusCode = UNAUTHORIZED;
   return this.findOne({ email })
     .select("+password")
     .then((user) => {

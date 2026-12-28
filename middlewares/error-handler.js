@@ -30,7 +30,7 @@ const errorHandler = (err, req, res, next) => {
       .status(CONFLICT)
       .send({ message: `Conflict Error: ${err.message}` });
   }
-  if (err.code === UNAUTHORIZED) {
+  if (err.statusCode === UNAUTHORIZED) {
     return res.status(UNAUTHORIZED).send({ message: err.message });
   }
   if (err.statusCode === FORBIDDEN) {
@@ -38,6 +38,9 @@ const errorHandler = (err, req, res, next) => {
   }
   if (err.statusCode === BADREQUEST) {
     return res.status(BADREQUEST).send({ message: err.message });
+  }
+  if (err.statusCode === NOTFOUND) {
+    return res.status(NOTFOUND).send({ message: err.message });
   }
   return res.status(SERVERERROR).send({
     message: `General: An error has occurred on the server - ${err.name}`,

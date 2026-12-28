@@ -2,42 +2,44 @@ const validator = require("validator");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
+const createError = require("../utils/createError");
 const { JWT_SECRET } = require("../utils/config");
 const { OK, CREATED, BADREQUEST } = require("../utils/config");
 
 const createUser = (req, res, next) => {
   const { name, avatar, email, password } = req.body;
   if (!name || !avatar || !email || !password) {
-    return res.status(BADREQUEST).send({ message: "Missing user information" });
+    return next(createError(BADREQUEST, "Missing user information"));
   }
 
   if (typeof name !== "string") {
-    return res.status(BADREQUEST).send({ message: "Name must be a string" });
+    return next(createError(BADREQUEST, "Name must be a string"));
   }
   const trimmedName = name.trim();
   const nameOptions = User.schema.path("name").options;
   const nameMin = nameOptions.minlength || 0;
   const nameMax = nameOptions.maxlength || Infinity;
   if (trimmedName.length < nameMin || trimmedName.length > nameMax) {
-    return res.status(BADREQUEST).send({
-      message: `Name must be between ${nameMin} and ${nameMax} characters`,
-    });
+    return next(
+      createError(
+        BADREQUEST,
+        `Name must be between ${nameMin} and ${nameMax} characters`
+      )
+    );
   }
 
   if (!validator.isURL(avatar)) {
-    return res
-      .status(BADREQUEST)
-      .send({ message: "Avatar must be a valid URL" });
+    return next(createError(BADREQUEST, "Avatar must be a valid URL"));
   }
   if (!validator.isEmail(email)) {
-    return res.status(BADREQUEST).send({ message: "Email not valid" });
+    return next(createError(BADREQUEST, "Email not valid"));
   }
 
   const pwdMin = User.schema.path("password").options.minlength || 0;
   if (password.length < pwdMin) {
-    return res
-      .status(BADREQUEST)
-      .send({ message: `Password must be at least ${pwdMin} characters` });
+    return next(
+      createError(BADREQUEST, `Password must be at least ${pwdMin} characters`)
+    );
   }
 
   return bcrypt
@@ -65,9 +67,7 @@ const login = (req, res, next) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    return res
-      .status(BADREQUEST)
-      .send({ message: "Missing Email or Password" });
+    return next(createError(BADREQUEST, "Missing Email or Password"));
   }
 
   return User.findUserByCredentials(email, password)
@@ -88,25 +88,26 @@ const updateUser = (req, res, next) => {
 
   if (name !== undefined) {
     if (typeof name !== "string") {
-      return res.status(BADREQUEST).send({ message: "Name must be a string" });
+      return next(createError(BADREQUEST, "Name must be a string"));
     }
     const trimmedName = name.trim();
     const nameOptions = User.schema.path("name").options;
     const nameMin = nameOptions.minlength || 0;
     const nameMax = nameOptions.maxlength || Infinity;
     if (trimmedName.length < nameMin || trimmedName.length > nameMax) {
-      return res.status(BADREQUEST).send({
-        message: `Name must be between ${nameMin} and ${nameMax} characters`,
-      });
+      return next(
+        createError(
+          BADREQUEST,
+          `Name must be between ${nameMin} and ${nameMax} characters`
+        )
+      );
     }
     updates.name = trimmedName;
   }
 
   if (avatar !== undefined) {
     if (!validator.isURL(avatar)) {
-      return res
-        .status(BADREQUEST)
-        .send({ message: "Avatar must be a valid URL" });
+      return next(createError(BADREQUEST, "Avatar must be a valid URL"));
     }
     updates.avatar = avatar;
   }

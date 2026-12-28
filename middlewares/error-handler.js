@@ -6,10 +6,10 @@ const {
   CONFLICT,
   SERVERERROR,
   DBCONFLICT,
-} = require("./config");
+} = require("../utils/config");
 
-const errorHandler = (err, res) => {
-  if (err.message === "ValidationError") {
+const errorHandler = (err, req, res, next) => {
+  if (err.name === "ValidationError") {
     return res
       .status(BADREQUEST)
       .send({ message: `Validation Error: ${err.message}` });

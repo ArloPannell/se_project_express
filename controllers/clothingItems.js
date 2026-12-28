@@ -1,16 +1,15 @@
 const validator = require("validator");
 const Item = require("../models/clothingItem");
-const errorHandler = require("../utils/errors");
 
 const { OK, FORBIDDEN, BADREQUEST } = require("../utils/config");
 
-const getItems = (req, res) => {
+const getItems = (req, res, next) => {
   Item.find({})
     .then((items) => res.send(items))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const createItem = (req, res) => {
+const createItem = (req, res, next) => {
   const { name, weather, imageUrl } = req.body;
   if (!name || !weather || !imageUrl) {
     return res.status(BADREQUEST).send({ message: "Missing Item Information" });
@@ -39,10 +38,10 @@ const createItem = (req, res) => {
     owner: req.user._id,
   })
     .then((item) => res.status(OK).send(item))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const deleteItem = (req, res) => {
+const deleteItem = (req, res, next) => {
   const { itemID } = req.params;
   const { _id: reqOwner } = req.user;
 
@@ -58,10 +57,10 @@ const deleteItem = (req, res) => {
       return Item.findByIdAndDelete(itemID).orFail();
     })
     .then((deleted) => res.status(OK).send(deleted))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const likeItem = (req, res) => {
+const likeItem = (req, res, next) => {
   Item.findByIdAndUpdate(
     req.params.itemID,
     { $addToSet: { likes: req.user._id } },
@@ -69,10 +68,10 @@ const likeItem = (req, res) => {
   )
     .orFail()
     .then((item) => res.status(OK).send(item))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const deleteLike = (req, res) => {
+const deleteLike = (req, res, next) => {
   Item.findByIdAndUpdate(
     req.params.itemID,
     { $pull: { likes: req.user._id } },
@@ -80,7 +79,7 @@ const deleteLike = (req, res) => {
   )
     .orFail()
     .then((item) => res.status(OK).send(item))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
 module.exports = { getItems, createItem, deleteItem, likeItem, deleteLike };

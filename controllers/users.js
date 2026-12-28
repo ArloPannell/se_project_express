@@ -2,11 +2,10 @@ const validator = require("validator");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
-const errorHandler = require("../utils/errors");
 const { JWT_SECRET } = require("../utils/config");
 const { OK, CREATED, BADREQUEST } = require("../utils/config");
 
-const createUser = (req, res) => {
+const createUser = (req, res, next) => {
   const { name, avatar, email, password } = req.body;
   if (!name || !avatar || !email || !password) {
     return res.status(BADREQUEST).send({ message: "Missing user information" });
@@ -51,18 +50,18 @@ const createUser = (req, res) => {
       delete userNoPassword.password;
       return res.status(CREATED).send(userNoPassword);
     })
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const getCurrentUser = (req, res) => {
+const getCurrentUser = (req, res, next) => {
   const { _id } = req.user;
   User.findById(_id)
     .orFail()
     .then((user) => res.status(OK).send(user))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const login = (req, res) => {
+const login = (req, res, next) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -78,10 +77,10 @@ const login = (req, res) => {
       });
       return res.status(OK).send({ token });
     })
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
-const updateUser = (req, res) => {
+const updateUser = (req, res, next) => {
   const { name, avatar } = req.body;
   const { _id } = req.user;
 
@@ -118,7 +117,7 @@ const updateUser = (req, res) => {
   })
     .orFail()
     .then((user) => res.status(OK).send(user))
-    .catch((err) => errorHandler(err, res));
+    .catch(next);
 };
 
 module.exports = { createUser, getCurrentUser, login, updateUser };

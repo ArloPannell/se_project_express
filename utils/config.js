@@ -1,4 +1,4 @@
-const JWT_SECRET = "FooBar<>BarFoo!!";
+const { JWT_SECRET = "FooBar<>BarFoo!!" } = process.env;
 
 const OK = 200;
 const CREATED = 201;

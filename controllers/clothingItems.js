@@ -1,8 +1,7 @@
-const validator = require("validator");
 const Item = require("../models/clothingItem");
 const createError = require("../utils/createError");
 
-const { OK, FORBIDDEN, BADREQUEST } = require("../utils/config");
+const { OK, FORBIDDEN } = require("../utils/config");
 
 const getItems = (req, res, next) => {
   Item.find({})
@@ -12,31 +11,8 @@ const getItems = (req, res, next) => {
 
 const createItem = (req, res, next) => {
   const { name, weather, imageUrl } = req.body;
-  if (!name || !weather || !imageUrl) {
-    return next(createError(BADREQUEST, "Missing Item Information"));
-  }
-
-  if (typeof name !== "string") {
-    return next(createError(BADREQUEST, "Name must be a string"));
-  }
-  const trimmedName = name.trim();
-  const nameOptions = Item.schema.path("name").options;
-  const min = nameOptions.minlength || 0;
-  const max = nameOptions.maxlength || Infinity;
-  if (trimmedName.length < min || trimmedName.length > max) {
-    return next(
-      createError(
-        BADREQUEST,
-        `Name must be between ${min} and ${max} characters`
-      )
-    );
-  }
-
-  if (!validator.isURL(imageUrl)) {
-    return next(createError(BADREQUEST, "URL not valid"));
-  }
   return Item.create({
-    name: trimmedName,
+    name,
     weather,
     imageUrl,
     owner: req.user._id,

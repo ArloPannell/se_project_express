@@ -33,7 +33,7 @@ const validateEmail = (value, helpers) => {
 };
 
 // Field rules shared between validators
-const name = Joi.string().min(2).max(30);
+const name = Joi.string().trim().min(2).max(30);
 const url = Joi.string().custom(validateURL);
 const email = Joi.string().required().custom(validateEmail);
 

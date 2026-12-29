@@ -1,52 +1,14 @@
-const validator = require("validator");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
-const createError = require("../utils/createError");
 const { JWT_SECRET } = require("../utils/config");
-const { OK, CREATED, BADREQUEST } = require("../utils/config");
+const { OK, CREATED } = require("../utils/config");
 
 const createUser = (req, res, next) => {
   const { name, avatar, email, password } = req.body;
-  if (!name || !avatar || !email || !password) {
-    return next(createError(BADREQUEST, "Missing user information"));
-  }
-
-  if (typeof name !== "string") {
-    return next(createError(BADREQUEST, "Name must be a string"));
-  }
-  const trimmedName = name.trim();
-  const nameOptions = User.schema.path("name").options;
-  const nameMin = nameOptions.minlength || 0;
-  const nameMax = nameOptions.maxlength || Infinity;
-  if (trimmedName.length < nameMin || trimmedName.length > nameMax) {
-    return next(
-      createError(
-        BADREQUEST,
-        `Name must be between ${nameMin} and ${nameMax} characters`
-      )
-    );
-  }
-
-  if (!validator.isURL(avatar)) {
-    return next(createError(BADREQUEST, "Avatar must be a valid URL"));
-  }
-  if (!validator.isEmail(email)) {
-    return next(createError(BADREQUEST, "Email not valid"));
-  }
-
-  const pwdMin = User.schema.path("password").options.minlength || 0;
-  if (password.length < pwdMin) {
-    return next(
-      createError(BADREQUEST, `Password must be at least ${pwdMin} characters`)
-    );
-  }
-
   return bcrypt
     .hash(password, 10)
-    .then((hash) =>
-      User.create({ name: trimmedName, avatar, email, password: hash })
-    )
+    .then((hash) => User.create({ name, avatar, email, password: hash }))
     .then((user) => {
       const userNoPassword = user.toObject();
       delete userNoPassword.password;
@@ -66,10 +28,6 @@ const getCurrentUser = (req, res, next) => {
 const login = (req, res, next) => {
   const { email, password } = req.body;
 
-  if (!email || !password) {
-    return next(createError(BADREQUEST, "Missing Email or Password"));
-  }
-
   return User.findUserByCredentials(email, password)
     .then((user) => {
       const token = jwt.sign({ _id: user._id }, JWT_SECRET, {
@@ -85,30 +43,10 @@ const updateUser = (req, res, next) => {
   const { _id } = req.user;
 
   const updates = {};
-
   if (name !== undefined) {
-    if (typeof name !== "string") {
-      return next(createError(BADREQUEST, "Name must be a string"));
-    }
-    const trimmedName = name.trim();
-    const nameOptions = User.schema.path("name").options;
-    const nameMin = nameOptions.minlength || 0;
-    const nameMax = nameOptions.maxlength || Infinity;
-    if (trimmedName.length < nameMin || trimmedName.length > nameMax) {
-      return next(
-        createError(
-          BADREQUEST,
-          `Name must be between ${nameMin} and ${nameMax} characters`
-        )
-      );
-    }
-    updates.name = trimmedName;
+    updates.name = name;
   }
-
   if (avatar !== undefined) {
-    if (!validator.isURL(avatar)) {
-      return next(createError(BADREQUEST, "Avatar must be a valid URL"));
-    }
     updates.avatar = avatar;
   }
 

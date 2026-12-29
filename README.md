@@ -36,13 +36,13 @@ This project covers setting up the back end of the What to Wear application usin
 
 ### Error Handling
 
-Incoming requests are validated before they reach the controllers using [celebrate](https://github.com/arb/celebrate) and Joi. The validators in `middlewares/validation.js` check request bodies (signup, signin, creating items, updating the user) and the item ID in the URL. They share one set of error messages, so every field gets a consistent message such as `The "name" field must be filled in`. Invalid requests are rejected with a 400 response by celebrate's `errors()` middleware, registered in `app.js` after the routes.
+Incoming requests are validated before they reach the controllers using [celebrate](https://github.com/arb/celebrate) and Joi. The validators in `middlewares/validation.js` check request bodies (signup, signin, creating items, updating the user) and the item ID in the URL. They share one set of error messages, so every field gets a consistent message such as `The "name" field must be filled in`. Names are trimmed of extra spaces before their length is checked. The controllers do not repeat these checks. Invalid requests are rejected with a 400 response by celebrate's `errors()` middleware, registered in `app.js` after the routes.
 
 All other errors are handled by a centralized error-handling middleware, `middlewares/error-handler.js`, registered after `errors()`. Express recognizes it as an error handler because it takes four arguments: `(err, req, res, next)`.
 
 Errors reach the handler by being passed to `next(err)`:
 
-- **Controller checks** create an error with a status code using the helper in `utils/createError.js`, then call `next(err)`
+- **Ownership checks** in the `deleteItem` controller create a 403 error using the helper in `utils/createError.js` when a user tries to delete someone else’s item
 - **Database errors** in promise chains are forwarded with `.catch(next)`
 - **Authorization failures** in `middlewares/auth.js` call `next(err)` with a 401 error
 - **Unknown routes** are caught at the end of `routes/index.js` and passed on as a 404 error
@@ -53,7 +53,6 @@ The handler checks each error and sends the matching status code and message:
 | --------------------------------------- | ------ |
 | Mongoose `ValidationError`              | 400    |
 | Mongoose `CastError` (invalid ID)       | 400    |
-| Controller checks (`statusCode` 400)    | 400    |
 | Missing or invalid token, bad login     | 401    |
 | Deleting another user's item            | 403    |
 | `DocumentNotFoundError` / unknown route | 404    |
